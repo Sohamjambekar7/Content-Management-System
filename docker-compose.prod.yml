@@ -12,7 +12,10 @@ services:
     pull_policy: always
 
   worker:
-    image: ghcr.io/${GHCR_OWNER:-sohamjambekar7}/easecontent-worker:${IMAGE_TAG:-latest}
+    image: ghcr.io/${GHCR_OWNER:-sohamjambekar7}/easecontent-api:${IMAGE_TAG:-latest}
+    command: ["node", "dist/worker.js"]
+    healthcheck:
+      disable: true
     pull_policy: always
 
   web:
