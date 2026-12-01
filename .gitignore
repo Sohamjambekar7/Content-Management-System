@@ -5,5 +5,7 @@ backend/.env
 backend/storage/
 backend/uploads/
 *.log
+*.pem
+*.key
 .DS_Store
 Thumbs.db

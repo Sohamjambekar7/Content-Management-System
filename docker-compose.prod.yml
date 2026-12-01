@@ -1,0 +1,22 @@
+# Production override for AWS EC2 / container registry deployments.
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml pull
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --remove-orphans
+
+services:
+  mysql:
+    command: ["--innodb-buffer-pool-size=128M", "--performance-schema=OFF"]
+
+  api:
+    image: ghcr.io/${GHCR_OWNER:-sohamjambekar7}/easecontent-api:${IMAGE_TAG:-latest}
+    pull_policy: always
+
+  worker:
+    image: ghcr.io/${GHCR_OWNER:-sohamjambekar7}/easecontent-worker:${IMAGE_TAG:-latest}
+    pull_policy: always
+
+  web:
+    image: ghcr.io/${GHCR_OWNER:-sohamjambekar7}/easecontent-web:${IMAGE_TAG:-latest}
+    pull_policy: always
+    ports:
+      - "${WEB_HOST_PORT:-80}:80"

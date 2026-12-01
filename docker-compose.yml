@@ -59,6 +59,7 @@ services:
       BACKEND_URL: ${BACKEND_URL:-http://localhost:8080}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       EMAIL_FROM: ${EMAIL_FROM:-EASEContent <onboarding@resend.dev>}
+      REQUIRE_EMAIL_DELIVERY: ${REQUIRE_EMAIL_DELIVERY:-false}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}

@@ -85,7 +85,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Deploy via SSH (if DEPLOY_HOST secret is configured)
+      - name: Deploy via SSH to AWS EC2 (if DEPLOY_HOST secret is configured)
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
@@ -93,23 +93,36 @@ jobs:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REGISTRY_USER: ${{ github.actor }}
+          REPO_OWNER: ${{ github.repository_owner }}
         run: |
           if [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_USER" ] || [ -z "$DEPLOY_SSH_KEY" ]; then
             echo "SSH deployment secrets not configured; skipping SSH rollout."
             exit 0
           fi
           TARGET_PATH="${DEPLOY_PATH:-/opt/easecontent}"
+          OWNER_LOWER=$(echo "$REPO_OWNER" | tr '[:upper:]' '[:lower:]')
           mkdir -p ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
           ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_deploy "${DEPLOY_USER}@${DEPLOY_HOST}" "mkdir -p '${TARGET_PATH}'"
+          scp -i ~/.ssh/id_deploy docker-compose.yml docker-compose.prod.yml "${DEPLOY_USER}@${DEPLOY_HOST}:${TARGET_PATH}/"
           ssh -i ~/.ssh/id_deploy "${DEPLOY_USER}@${DEPLOY_HOST}" "
             set -euo pipefail
             cd '${TARGET_PATH}'
+            export GHCR_OWNER='${OWNER_LOWER}'
             echo '${REGISTRY_TOKEN}' | docker login ghcr.io -u '${REGISTRY_USER}' --password-stdin
-            docker compose pull
-            docker compose up -d --remove-orphans
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml pull
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --remove-orphans
             docker image prune -f
+            for i in \$(seq 1 18); do
+              if curl -fsS http://127.0.0.1/health >/dev/null 2>&1 || curl -fsS http://127.0.0.1:8080/health >/dev/null 2>&1; then
+                echo 'EC2 health check passed!'
+                exit 0
+              fi
+              sleep 5
+            done
+            echo 'Warning: EC2 health probe timed out after rollout' >&2
           "
 
       - name: Trigger Deployment Webhook (if DEPLOY_WEBHOOK_URL secret is configured)

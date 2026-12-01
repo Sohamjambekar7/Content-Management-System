@@ -19,6 +19,10 @@ export const addCategoryController = async (req: Request, res: Response) => {
   if (!user) return res.status(401).json({ message: 'Authentication required.' });
   const parsed = z.object({ name: z.string().trim().min(2).max(80) }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ message: 'Enter a category name between 2 and 80 characters.' });
+  const existingByName = await Category.findOne({ where: { name: parsed.data.name } });
+  if (existingByName) {
+    return res.status(409).json({ success: false, message: 'A category with this name already exists.' });
+  }
   const base = generateSlug(parsed.data.name);
   const slug = await getCategoryBySlug(base) ? generateSlug(parsed.data.name, true) : base;
   const category = await addCategory(parsed.data.name, slug, user.get('id'));

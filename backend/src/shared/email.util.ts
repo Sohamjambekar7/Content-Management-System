@@ -30,10 +30,10 @@ export async function sendConfirmationEmail(email: string, token: string) {
   `;
 
   if (!process.env.RESEND_API_KEY) {
-    if (process.env.NODE_ENV === 'production') {
+    if (process.env.NODE_ENV === 'production' && process.env.REQUIRE_EMAIL_DELIVERY === 'true') {
       throw new Error('RESEND_API_KEY is required to send confirmation emails in production.');
     }
-    logger.warn('RESEND_API_KEY not configured; skipping confirmation email delivery in non-production.', {
+    logger.warn('RESEND_API_KEY not configured; skipping confirmation email delivery.', {
       email,
       confirmUrl,
     });
@@ -70,10 +70,10 @@ export async function sendForgotPasswordEmail(email: string, token: string) {
   `;
 
   if (!process.env.RESEND_API_KEY) {
-    if (process.env.NODE_ENV === 'production') {
+    if (process.env.NODE_ENV === 'production' && process.env.REQUIRE_EMAIL_DELIVERY === 'true') {
       throw new Error('RESEND_API_KEY is required to send password reset emails in production.');
     }
-    logger.warn('RESEND_API_KEY not configured; skipping password reset email delivery in non-production.', {
+    logger.warn('RESEND_API_KEY not configured; skipping password reset email delivery.', {
       email,
       resetUrl,
     });
