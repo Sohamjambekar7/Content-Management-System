@@ -476,6 +476,37 @@
           ]
         },
         {
+          "name": "GET /api/posts (List All Public Articles with Tags)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "posts"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Public posts list returned 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response is an array of posts', () => {",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "GET /api/posts/slug/{{postSlug}} (Fetch Public Article)",
           "request": {
             "method": "GET",

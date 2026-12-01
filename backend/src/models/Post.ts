@@ -1,6 +1,9 @@
-import { Table, Column, Model, DataType, ForeignKey, BelongsTo } from "sequelize-typescript";
+import { Table, Column, Model, DataType, ForeignKey, BelongsTo, BelongsToMany, HasMany } from "sequelize-typescript";
 import { User } from "./User";
 import { Category } from "./Category";
+import { Tag } from "./Tag";
+import { PostTag } from "./PostTag";
+import { Comment } from "./Comment";
 
 @Table
 export class Post extends Model<Post> {
@@ -54,4 +57,10 @@ export class Post extends Model<Post> {
 
     @BelongsTo(() => Category)
     category?: Category;
+
+    @BelongsToMany(() => Tag, () => PostTag)
+    tags: Tag[] = [];
+
+    @HasMany(() => Comment)
+    comments: Comment[] = [];
 }
